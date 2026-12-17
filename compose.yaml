@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  arcane-port-hub:
+    build: .
+    image: ghcr.io/sunsetgolfer/arcane-port-hub:latest
+    container_name: arcane-port-hub
+    restart: unless-stopped
+    ports:
+      - "3553:3553"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - PYTHONUNBUFFERED=1
