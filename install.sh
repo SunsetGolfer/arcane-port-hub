@@ -1,18 +1,14 @@
 #!/bin/bash
-# Arcane Port Hub - Universal Installer
+# Arcane Port Hub - Universal curl Installer (x86_64 / arm64 / armv7)
 set -e
 
-INSTALL_DIR="/root/docker/arcane-port-hub"
-echo "=== Installing Arcane Port Hub ==="
+INSTALL_DIR="${ARCANE_PORT_HUB_DIR:-/root/docker/arcane-port-hub}"
+echo "=== Installing Arcane Port Hub to $INSTALL_DIR ==="
 
 mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 
-if [ ! -f "compose.yaml" ]; then
-    echo "Creating compose.yaml..."
-    cat << 'EOF' > compose.yaml
-version: '3.8'
-
+cat << 'EOF_YAML' > compose.yaml
 services:
   arcane-port-hub:
     image: ghcr.io/sunsetgolfer/arcane-port-hub:latest
@@ -25,12 +21,9 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - PYTHONUNBUFFERED=1
-EOF
-fi
+EOF_YAML
 
-if [ ! -f "Dockerfile" ]; then
-    echo "Creating Dockerfile..."
-    cat << 'EOF' > Dockerfile
+cat << 'EOF_DOCKER' > Dockerfile
 FROM python:3.11-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends iproute2 procps && rm -rf /var/lib/apt/lists/*
@@ -39,22 +32,18 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 EXPOSE 3553
 CMD ["python", "app.py"]
-EOF
-fi
+EOF_DOCKER
 
-if [ ! -f "requirements.txt" ]; then
-    echo "Creating requirements.txt..."
-    cat << 'EOF' > requirements.txt
+cat << 'EOF_REQ' > requirements.txt
 flask==3.0.2
 requests==2.31.0
 docker==7.0.0
 gunicorn==21.2.0
-EOF
-fi
+EOF_REQ
 
 if [ ! -f "app.py" ]; then
-    echo "Please ensure app.py is present in $INSTALL_DIR"
-    exit 1
+    echo "Downloading app.py..."
+    curl -sSL "https://raw.githubusercontent.com/SunsetGolfer/arcane-port-hub/main/app.py" -o app.py
 fi
 
 echo "Building and starting container..."
